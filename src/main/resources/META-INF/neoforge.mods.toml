@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="LicenseRef-MITNC-1.1"
+
+[[mods]]
+modId="win_beings"
+version="0.1.0"
+displayName="The Window to All Beings"
+displayURL="https://bilibili.com"
+authors="Maocry"
+credits="codex"
+description="The Window to All Beings & Maocry"
+
+[[mixins]]
+    config = "win_beings.mixins.json"
+
+[[dependencies.win_beings]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.232,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.win_beings]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="AFTER"
+    side="BOTH"

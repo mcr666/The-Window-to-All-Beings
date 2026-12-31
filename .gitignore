@@ -1,0 +1,27 @@
+# Gradle
+.gradle/
+build/
+bin/
+
+# IDE
+.idea/
+.vscode/
+.trae/
+*.iml
+.eclipse/
+
+# Run / logs
+run/
+runs/
+logs/
+
+# 本地文档（不随仓库上传）
+docs/
+wiki/
+
+# 截图/临时目录
+.screenshots/
+
+# Java
+*.class
+hs_err_*.log
