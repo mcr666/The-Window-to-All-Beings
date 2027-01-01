@@ -8,7 +8,7 @@
   "item.win_beings.feralizing_collar": "Feralizing Collar",
   "item.win_beings.feralizing_collar.desc": "A collar brimming with wildness. It continuously lowers the wearer's intelligence until they become a beast.",
   "item.win_beings.spirit_locker_collar": "Spirit Locker Collar",
-  "item.win_beings.spirit_locker_collar.desc": "A collar that imprisons spiritual power. It suppresses the wearer's spiritual power growth.",
+  "item.win_beings.spirit_locker_collar.desc": "A collar that imprisons spiritual power. While worn, spiritual power is always 0, mana-consuming abilities cannot be used, and cultivation cannot progress.",
   "item.win_beings.spirit_bottle": "Spirit Bottle",
   "effect.win_beings.cultivation": "Cultivation",
   "item.minecraft.potion.effect.cultivation": "Potion of Cultivation",

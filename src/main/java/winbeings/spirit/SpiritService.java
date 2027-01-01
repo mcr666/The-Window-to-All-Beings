@@ -250,6 +250,9 @@ public final class SpiritService {
         boolean nonHuman = RaceService.isNonHuman(player);
         float maxMana = SpiritMana.maxMana(data, nonHuman);
         float mana = data.currentMana() < 0.0F ? maxMana : Math.min(data.currentMana(), maxMana);
+        if (CollarEquipment.isSpiritLockerWorn(player)) {
+            mana = 0.0F;
+        }
         SpiritData normalized = mana == data.currentMana() ? data : data.withCurrentMana(mana);
         player.setData(WBAttachments.SPIRIT, normalized);
         applyStageEffects(player);

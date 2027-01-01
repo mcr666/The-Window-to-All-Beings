@@ -41,6 +41,9 @@ public final class SpiritMana {
     }
 
     public static float getMana(Player player) {
+        if (CollarEquipment.isSpiritLockerWorn(player)) {
+            return 0.0F;
+        }
         if (player.level().isClientSide) {
             float[] cached = CLIENT_MANA.get(player.getId());
             return cached != null ? cached[0] : maxMana(player);
@@ -90,13 +93,20 @@ public final class SpiritMana {
         return true;
     }
 
-    /** 服务端每 tick 调用：停止消耗灵力 3 秒后，每 tick 回复总上限的 0.5%，并定期同步当前值。 */
+    /** 服务端每 tick 调用：佩戴缚灵项圈时灵力锁定为 0；否则停止消耗 3 秒后每 tick 回复总上限的 0.5%，并定期同步当前值。 */
     public static void tickRegen(ServerPlayer player) {
+        SpiritData data = SpiritService.getData(player);
         if (CollarEquipment.isSpiritLockerWorn(player)) {
+            boolean changed = data.currentMana() != 0.0F;
+            if (changed) {
+                player.setData(WBAttachments.SPIRIT, data.withCurrentMana(0.0F));
+            }
+            if (changed || player.tickCount % SYNC_INTERVAL_TICKS == 0) {
+                sync(player);
+            }
             return;
         }
         float max = maxMana(player);
-        SpiritData data = SpiritService.getData(player);
         float current = data.currentMana() < 0.0F ? max : Math.min(data.currentMana(), max);
         if (current >= max) {
             if (data.currentMana() != current) {

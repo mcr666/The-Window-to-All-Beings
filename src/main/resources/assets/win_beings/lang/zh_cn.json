@@ -8,7 +8,7 @@
   "item.win_beings.feralizing_collar": "野性项圈",
   "item.win_beings.feralizing_collar.desc": "散发着野性气息的项圈。不断降低佩戴者的智力，直至其沦为野兽。",
   "item.win_beings.spirit_locker_collar": "缚灵项圈",
-  "item.win_beings.spirit_locker_collar.desc": "禁锢灵力的项圈。禁锢佩戴者的灵力增长。",
+  "item.win_beings.spirit_locker_collar.desc": "禁锢灵力的项圈。佩戴时灵力始终为0，无法使用需要灵力的能力，且修为无法增长。",
   "item.win_beings.spirit_bottle": "生灵之瓶",
   "effect.win_beings.cultivation": "修炼",
   "item.minecraft.potion.effect.cultivation": "修炼药水",

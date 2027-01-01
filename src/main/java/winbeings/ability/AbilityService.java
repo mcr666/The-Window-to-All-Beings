@@ -194,6 +194,10 @@ public final class AbilityService {
         if (!RaceService.isChosen(player)) {
             return;
         }
+        // 智力不足（低于“简单”）时无法获得灵力能力，待智力达到“简单”后再补发
+        if (!MindService.permits(player, MindLevel.SIMPLE)) {
+            return;
+        }
         AbilityData data = getData(player);
         List<String> owned = new ArrayList<>(data.owned());
         String selected = data.selected();
@@ -279,11 +283,14 @@ public final class AbilityService {
     }
 
     /**
-     * 当前应获得的能力名额数：
+     * 当前应获得的能力名额数（智力低于“简单”时恒为 0，创造/旁观除外）：
      * 人类——道士 1、仙 2、半神 3、神 5；
-     * 非人类——初心（且智力达到简单）1、妖精 2、半神 3、神 5。
+     * 非人类——初心 1、妖精 2、半神 3、神 5。
      */
     public static int entitledPicks(ServerPlayer player) {
+        if (!MindService.permits(player, MindLevel.SIMPLE)) {
+            return 0;
+        }
         boolean nonHuman = RaceService.isNonHuman(player);
         SpiritStage stage = SpiritService.getStage(player);
         if (stage == SpiritStage.GOD) {
@@ -292,10 +299,7 @@ public final class AbilityService {
         int ordinal = stage.ordinal();
         int picks = 0;
         if (nonHuman) {
-            boolean simple = MindService.permits(player, MindLevel.SIMPLE);
-            boolean reachedFirst = ordinal >= SpiritStage.BEGINNER.ordinal()
-                    && (ordinal >= SpiritStage.YAOGUAI.ordinal() || simple);
-            if (reachedFirst) {
+            if (ordinal >= SpiritStage.BEGINNER.ordinal()) {
                 picks = Math.max(picks, 1);
             }
             if (ordinal >= SpiritStage.YAOGUAI.ordinal()) {
@@ -456,6 +460,10 @@ public final class AbilityService {
             hint(player, "message.win_beings.spirit.locked");
             return;
         }
+        if (!MindService.permits(player, MindLevel.SIMPLE)) {
+            hint(player, "message.win_beings.mind.blocked");
+            return;
+        }
         AbilityData data = getData(player);
         SpiritAbility selected = SpiritAbility.byId(data.selected());
         if (selected == null || !data.has(selected.id())) {
@@ -537,6 +545,9 @@ public final class AbilityService {
     }
 
     public static boolean isFlameBladeActive(Player player) {
+        if (!MindService.permits(player, MindLevel.SIMPLE)) {
+            return false;
+        }
         Long until = FLAME_BLADE_UNTIL.get(player.getUUID());
         return until != null && player.level().getGameTime() < until;
     }
@@ -549,6 +560,9 @@ public final class AbilityService {
      */
     public static boolean tryOffsetDurabilityLoss(ServerPlayer player, int durabilityLoss) {
         if (durabilityLoss <= 0 || player.isCreative() || player.isSpectator()) {
+            return false;
+        }
+        if (!MindService.permits(player, MindLevel.SIMPLE)) {
             return false;
         }
         if (!has(player, SpiritAbility.TOUGHEN)) {
