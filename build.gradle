@@ -8,6 +8,24 @@ base.archivesName = "win_beings"
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Curios"
+                url = uri("https://maven.theillusivec4.top/")
+            }
+        }
+        filter {
+            includeGroup "top.theillusivec4.curios"
+        }
+    }
+}
+
+dependencies {
+    compileOnly "top.theillusivec4.curios:curios-neoforge:9.2.0+1.21.1:api"
+}
+
 neoForge {
     version = "21.1.232"
 
