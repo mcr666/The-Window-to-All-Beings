@@ -75,7 +75,14 @@ public record ChronicleStatePayload(
             });
 
     public ChronicleStatePayload {
-        ownedAbilities = List.copyOf(ownedAbilities);
+        targetName = targetName == null ? "" : targetName;
+        targetUuid = targetUuid == null ? "" : targetUuid;
+        raceId = raceId == null ? "" : raceId;
+        spiritStageId = spiritStageId == null ? "" : spiritStageId;
+        dietTag = dietTag == null ? "" : dietTag;
+        ownedAbilities = ownedAbilities == null ? List.of() : ownedAbilities.stream()
+                .map(id -> id == null ? "" : id)
+                .toList();
         selectedAbility = selectedAbility == null ? "" : selectedAbility;
     }
 

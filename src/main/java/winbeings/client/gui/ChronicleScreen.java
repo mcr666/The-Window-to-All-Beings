@@ -1,6 +1,7 @@
 package winbeings.client.gui;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -53,6 +54,7 @@ public class ChronicleScreen extends Screen {
     private static final int ARROW_H = 11;
     private static final int VALUE_W = 62;
     private static final int ACTION_W = 34;
+    private static final int BROWSE_W = 16;
     private static final int CONFIRM_W = 64;
     private static final int CONFIRM_H = 18;
     private static final int CONFIRM_MARGIN_RIGHT = 10;
@@ -211,6 +213,10 @@ public class ChronicleScreen extends Screen {
 
     private int actionX(int ox) {
         return rightArrowX(ox) + ARROW_W + 4;
+    }
+
+    private int browseX(int ox) {
+        return actionX(ox) + ACTION_W + 2;
     }
 
     private int rowY(int oy, int row) {
@@ -375,6 +381,8 @@ public class ChronicleScreen extends Screen {
                 abilityName(grantable, this.grantIndex), mouseX, mouseY, !grantable.isEmpty());
         drawActionButton(graphics, ox, oy, ROW_GRANT, Component.translatable(PREFIX + "grant_action"),
                 mouseX, mouseY, !grantable.isEmpty());
+        drawButton(graphics, browseX(ox), rowY(oy, ROW_GRANT), BROWSE_W, ARROW_H,
+                Component.translatable(PREFIX + "browse"), mouseX, mouseY, true);
 
         List<SpiritAbility> owned = ownedAbilities();
         drawCycleRow(graphics, ox, oy, ROW_REVOKE, PREFIX + "revoke",
@@ -488,6 +496,10 @@ public class ChronicleScreen extends Screen {
             return true;
         }
 
+        if (inside(mouseX, mouseY, browseX(ox), rowY(oy, ROW_GRANT), BROWSE_W, ARROW_H)) {
+            openAbilityBrowser();
+            return true;
+        }
         if (inside(mouseX, mouseY, actionX(ox), rowY(oy, ROW_GRANT), ACTION_W, ARROW_H)) {
             List<SpiritAbility> grantable = grantableAbilities();
             if (!grantable.isEmpty()) {
@@ -606,6 +618,14 @@ public class ChronicleScreen extends Screen {
             default -> {
             }
         }
+    }
+
+    private void openAbilityBrowser() {
+        if (this.minecraft == null) {
+            return;
+        }
+        this.minecraft.setScreen(new AbilityBrowseScreen(this, List.of(SpiritAbility.values()),
+                new HashSet<>(ownedAbilities()), false));
     }
 
     private void sendEdit(String action, String value) {

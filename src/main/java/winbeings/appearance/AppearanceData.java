@@ -20,9 +20,9 @@ public record AppearanceData(
     public static final int SIZE_LARGE = 2;
     private static final double[] SIZE_SCALES = {0.75D, 1.0D, 1.25D};
 
-    public static final int DEFAULT_PRIMARY = 0xE8782B;
-    public static final int DEFAULT_SECONDARY = 0xF0F0F0;
-    public static final int DEFAULT_THIRD = 0x606160;
+    public static final int DEFAULT_PRIMARY = 0xFBD3C5;
+    public static final int DEFAULT_SECONDARY = 0xFFFFFF;
+    public static final int DEFAULT_THIRD = 0x767573;
     public static final int DEFAULT_IRIS = 0xCDD3CD;
     public static final int DEFAULT_PUPIL = 0x5A8F7C;
     public static final int DEFAULT_PAW_PADS = 0xBD6464;

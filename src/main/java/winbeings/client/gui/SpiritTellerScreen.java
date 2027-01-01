@@ -1,5 +1,7 @@
 package winbeings.client.gui;
 
+import java.util.HashSet;
+
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -8,6 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import winbeings.WinBeings;
+import winbeings.ability.AbilityService;
+import winbeings.ability.SpiritAbility;
 import winbeings.client.SpiritTellerState;
 import winbeings.registry.WBItems;
 
@@ -59,6 +63,11 @@ public class SpiritTellerScreen extends Screen {
             "screen.win_beings.spirit_teller.hint.cultivation.placeholder"
     };
 
+    private int abilityLineX;
+    private int abilityLineY;
+    private int abilityLineW;
+    private int abilityLineH;
+
     public SpiritTellerScreen() {
         super(Component.translatable("screen.win_beings.spirit_teller.title"));
     }
@@ -96,7 +105,7 @@ public class SpiritTellerScreen extends Screen {
         graphics.fill(dividerX, oy + 26, dividerX + 1, oy + PANEL_H - 12, 0x558B6914);
 
         SpiritTellerState state = SpiritTellerState.of(player);
-        renderAttributes(graphics, ox, oy, player, state);
+        renderAttributes(graphics, ox, oy, player, state, mouseX, mouseY);
         renderHints(graphics, ox, oy, state);
         renderInspectButton(graphics, ox, oy, mouseX, mouseY);
 
@@ -124,7 +133,8 @@ public class SpiritTellerScreen extends Screen {
         }
     }
 
-    private void renderAttributes(GuiGraphics graphics, int ox, int oy, Player player, SpiritTellerState state) {
+    private void renderAttributes(GuiGraphics graphics, int ox, int oy, Player player, SpiritTellerState state,
+                                  int mouseX, int mouseY) {
         int x = ox + ATTR_X;
         int y = oy + ATTR_Y;
         if (player != null) {
@@ -142,8 +152,15 @@ public class SpiritTellerScreen extends Screen {
         drawProgressBar(graphics, x, cultivationBarY, ATTR_BAR_WIDTH, state.cultivationProgress(), COLOR_CULTIVATION_BAR_FILL);
         Component abilityLine = Component.translatable("screen.win_beings.spirit_teller.ability_system.label")
                 .append(state.abilitySystem());
+        int abilityY = cultivationBarY + ATTR_BAR_HEIGHT + 5;
+        this.abilityLineX = x;
+        this.abilityLineY = abilityY;
+        this.abilityLineW = ATTR_BAR_WIDTH;
+        this.abilityLineH = 9;
+        boolean hovered = mouseX >= this.abilityLineX && mouseX < this.abilityLineX + this.abilityLineW
+                && mouseY >= this.abilityLineY && mouseY < this.abilityLineY + this.abilityLineH;
         graphics.drawString(this.font, fitWidth(abilityLine.getString(), ATTR_BAR_WIDTH),
-                x, cultivationBarY + ATTR_BAR_HEIGHT + 5, COLOR_TEXT, false);
+                x, abilityY, hovered ? COLOR_BORDER : COLOR_TEXT, false);
     }
 
     private String fitWidth(String text, int maxWidth) {
@@ -218,8 +235,21 @@ public class SpiritTellerScreen extends Screen {
                 this.minecraft.setScreen(new SpiritReviewScreen());
                 return true;
             }
+            if (mouseX >= this.abilityLineX && mouseX < this.abilityLineX + this.abilityLineW
+                    && mouseY >= this.abilityLineY && mouseY < this.abilityLineY + this.abilityLineH) {
+                openOwnAbilityBrowser();
+                return true;
+            }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private void openOwnAbilityBrowser() {
+        if (this.minecraft == null || this.minecraft.player == null) {
+            return;
+        }
+        java.util.List<SpiritAbility> owned = AbilityService.ownedAbilities(this.minecraft.player);
+        this.minecraft.setScreen(new AbilityBrowseScreen(this, owned, new HashSet<>(owned), true));
     }
 
     @Override
