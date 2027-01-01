@@ -28,9 +28,9 @@ public final class WBCreativeTabs {
                         output.accept(WBItems.CHRONICLE.get());
                         output.accept(WBItems.CLAWTHORN.get());
                         output.accept(WBItems.RAINBOW_FLOWER.get());
+                        output.accept(WBItems.COLLAR.get());
                         output.accept(WBItems.FERALIZING_COLLAR.get());
                         output.accept(WBItems.SPIRIT_LOCKER_COLLAR.get());
-                        output.accept(WBItems.COLLAR.get());
                         output.accept(WBItems.TAMING_COLLAR.get());
                         output.accept(WBItems.FERAL_NECK_SUPPORT.get());
                         output.accept(WBItems.LOST_REMNANT_SOUL.get());

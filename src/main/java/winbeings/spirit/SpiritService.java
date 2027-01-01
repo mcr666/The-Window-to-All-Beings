@@ -65,6 +65,36 @@ public final class SpiritService {
         return MindService.permits(player, MindLevel.SIMPLE);
     }
 
+    /**
+     * 低智力妖精（非人类且智力未达灵智）：修炼进度可以攒满，但只能停留在初心 lv.1，
+     * 不能升级、突破到妖兽，智力降回灵智以下时也会被收回初心 lv.1。
+     */
+    public static boolean isCultivationCapped(Player player) {
+        return RaceService.isNonHuman(player) && !MindService.getLevel(player).permits(MindLevel.WISE);
+    }
+
+    /** 若当前阶段/等级/进度超过低智力妖精上限，则收回到初心 lv.1（进度保留并封顶到初心每级所需）。 */
+    public static boolean enforceCultivationCap(ServerPlayer player) {
+        if (!isCultivationCapped(player)) {
+            return false;
+        }
+        SpiritData data = getData(player);
+        int required = WBServerConfig.spiritXpPerLevel(SpiritStage.BEGINNER);
+        int progress = data.cultivationProgress();
+        if (required > 0 && progress > required) {
+            progress = required;
+        }
+        boolean exceeded = data.stage() != SpiritStage.BEGINNER
+                || data.levelInStage() != 1
+                || data.humanForm()
+                || progress != data.cultivationProgress();
+        if (!exceeded) {
+            return false;
+        }
+        setData(player, new SpiritData(SpiritStage.BEGINNER.id(), 1, progress, false, data.currentMana()));
+        return true;
+    }
+
     public static void resetForRace(ServerPlayer player, boolean nonHuman) {
         setData(player, SpiritData.defaultFor(nonHuman));
     }
@@ -92,11 +122,21 @@ public final class SpiritService {
                 level = Math.min(level, stage.maxLevel());
             }
         }
+        int progress = data.cultivationProgress();
+        if (isCultivationCapped(player)) {
+            stage = SpiritStage.BEGINNER;
+            level = 1;
+            int required = WBServerConfig.spiritXpPerLevel(SpiritStage.BEGINNER);
+            if (required > 0 && progress > required) {
+                progress = required;
+            }
+        }
         boolean humanForm = data.humanForm() && nonHuman && stage.ordinal() >= SpiritStage.YAOGUAI.ordinal();
         float maxMana = SpiritMana.maxMana(data, nonHuman);
         float mana = data.currentMana() < 0.0F ? maxMana : Math.min(data.currentMana(), maxMana);
-        if (level != data.levelInStage() || humanForm != data.humanForm() || mana != data.currentMana()) {
-            setData(player, new SpiritData(stage.id(), level, data.cultivationProgress(), humanForm, mana));
+        if (stage != data.stage() || level != data.levelInStage() || progress != data.cultivationProgress()
+                || humanForm != data.humanForm() || mana != data.currentMana()) {
+            setData(player, new SpiritData(stage.id(), level, progress, humanForm, mana));
         } else {
             applyStageEffects(player);
             syncAll(player);
@@ -119,11 +159,18 @@ public final class SpiritService {
         if (player.experienceLevel <= 0 && player.experienceProgress <= 0.0F) {
             return;
         }
+        boolean capped = isCultivationCapped(player);
+        if (capped && data.cultivationProgress() >= required) {
+            return;
+        }
         player.giveExperiencePoints(-1);
         int progress = data.cultivationProgress() + 1;
-        if (progress >= required) {
+        if (progress >= required && !capped) {
             addLevelProgress(player, 1);
         } else {
+            if (capped) {
+                progress = Math.min(progress, required);
+            }
             player.setData(WBAttachments.SPIRIT,
                     new SpiritData(data.stageId(), data.levelInStage(), progress, data.humanForm(), data.currentMana()));
             sendSpiritTo(player, player);
@@ -132,6 +179,10 @@ public final class SpiritService {
 
     public static void addLevelProgress(ServerPlayer player, int levels) {
         if (levels <= 0 || CollarEquipment.isSpiritLockerWorn(player)) {
+            return;
+        }
+        if (isCultivationCapped(player)) {
+            enforceCultivationCap(player);
             return;
         }
         boolean nonHuman = RaceService.isNonHuman(player);
@@ -173,6 +224,9 @@ public final class SpiritService {
                 level = Math.min(level, stage.maxLevel());
             }
         }
+        if (isCultivationCapped(player) && (stage != SpiritStage.BEGINNER || level != 1)) {
+            return false;
+        }
         SpiritData data = getData(player);
         if (CollarEquipment.isSpiritLockerWorn(player)
                 && (data.stage() != stage || data.levelInStage() != level)) {
@@ -191,6 +245,20 @@ public final class SpiritService {
     public static boolean addCultivation(ServerPlayer player, int amount) {
         if (amount <= 0 || CollarEquipment.isSpiritLockerWorn(player) || !canCultivate(player)) {
             return false;
+        }
+        if (isCultivationCapped(player)) {
+            enforceCultivationCap(player);
+            SpiritData cappedData = getData(player);
+            int capRequired = WBServerConfig.spiritXpPerLevel(SpiritStage.BEGINNER);
+            if (capRequired <= 0 || cappedData.cultivationProgress() >= capRequired) {
+                return false;
+            }
+            int progress = Math.min(capRequired, cappedData.cultivationProgress() + amount);
+            player.setData(WBAttachments.SPIRIT,
+                    new SpiritData(cappedData.stageId(), cappedData.levelInStage(), progress,
+                            cappedData.humanForm(), cappedData.currentMana()));
+            sendSpiritTo(player, player);
+            return true;
         }
         boolean nonHuman = RaceService.isNonHuman(player);
         SpiritData data = getData(player);

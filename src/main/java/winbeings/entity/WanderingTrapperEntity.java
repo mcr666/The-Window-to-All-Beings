@@ -17,6 +17,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -81,7 +82,13 @@ public class WanderingTrapperEntity extends AbstractVillager implements RangedAt
 
     @Nullable
     private BlockPos wanderTarget;
+    /** 交易等级：1 初始，2 需完成 4 次交易，3 需完成 10 次交易。 */
+    private static final int LEVEL_2_TRADES = 4;
+    private static final int LEVEL_3_TRADES = 10;
+
     private int despawnDelay;
+    private int tradeLevel = 1;
+    private int tradesDone;
 
     @Nullable
     private UUID grabbedPlayerUuid;
@@ -145,7 +152,7 @@ public class WanderingTrapperEntity extends AbstractVillager implements RangedAt
                     return InteractionResult.sidedSuccess(false);
                 }
                 this.setTradingPlayer(player);
-                this.openTradingScreen(player, this.getDisplayName(), 1);
+                this.openTradingScreen(player, this.getDisplayName(), this.tradeLevel);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide());
         }
@@ -155,9 +162,14 @@ public class WanderingTrapperEntity extends AbstractVillager implements RangedAt
     @Override
     protected void updateTrades() {
         MerchantOffers offers = this.getOffers();
+        offers.clear();
         this.addOffersFromItemListings(offers, TrapperTrades.LEVEL_1, 3);
-        this.addOffersFromItemListings(offers, TrapperTrades.LEVEL_2, 2);
-        this.addOffersFromItemListings(offers, TrapperTrades.LEVEL_3, 3);
+        if (this.tradeLevel >= 2) {
+            this.addOffersFromItemListings(offers, TrapperTrades.LEVEL_2, 2);
+        }
+        if (this.tradeLevel >= 3) {
+            this.addOffersFromItemListings(offers, TrapperTrades.LEVEL_3, 3);
+        }
     }
 
     @Override
@@ -170,6 +182,24 @@ public class WanderingTrapperEntity extends AbstractVillager implements RangedAt
         if (offer.shouldRewardExp()) {
             int xp = 3 + this.getRandom().nextInt(4);
             this.level().addFreshEntity(new ExperienceOrb(this.level(), this.getX(), this.getY() + 0.5D, this.getZ(), xp));
+        }
+        this.tradesDone++;
+        int newLevel = this.tradesDone >= LEVEL_3_TRADES ? 3
+                : this.tradesDone >= LEVEL_2_TRADES ? 2 : 1;
+        if (newLevel > this.tradeLevel) {
+            this.tradeLevel = newLevel;
+            this.updateTrades();
+            this.refreshTradingOffers();
+        }
+    }
+
+    /** 升级后刷新当前打开的交易界面。 */
+    private void refreshTradingOffers() {
+        if (this.getTradingPlayer() instanceof ServerPlayer player
+                && player.containerMenu instanceof MerchantMenu menu) {
+            menu.setOffers(this.getOffers());
+            player.sendMerchantOffers(menu.containerId, this.getOffers(), this.tradeLevel,
+                    this.getVillagerXp(), false, false);
         }
     }
 
@@ -229,6 +259,8 @@ public class WanderingTrapperEntity extends AbstractVillager implements RangedAt
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("DespawnDelay", this.despawnDelay);
+        compound.putInt("TradeLevel", this.tradeLevel);
+        compound.putInt("TradesDone", this.tradesDone);
         if (this.wanderTarget != null) {
             compound.put("WanderTarget", NbtUtils.writeBlockPos(this.wanderTarget));
         }
@@ -246,6 +278,8 @@ public class WanderingTrapperEntity extends AbstractVillager implements RangedAt
         if (compound.contains("DespawnDelay")) {
             this.despawnDelay = compound.getInt("DespawnDelay");
         }
+        this.tradeLevel = Math.max(1, compound.getInt("TradeLevel"));
+        this.tradesDone = compound.getInt("TradesDone");
         if (compound.contains("WanderTarget")) {
             NbtUtils.readBlockPos(compound, "WanderTarget").ifPresent(pos -> this.wanderTarget = pos);
         }

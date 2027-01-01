@@ -164,6 +164,29 @@ public final class FirstPersonLogic {
         return current.add(Math.sin(rad) * back, 0.0D, -Math.cos(rad) * back);
     }
 
+    /**
+     * 按指定身体朝向计算一次性的第一人称身体偏移（供爪印在生成时冻结偏移方向，
+     * 之后玩家转向不再改变已生成爪印的偏移）。仅含水平分量，与 {@link #updatePositionOffset} 同源。
+     */
+    public static Vec3 computeFrozenSpawnOffset(AbstractClientPlayer player, float bodyYawDegrees) {
+        double rad = Math.toRadians(bodyYawDegrees);
+        double sin = Math.sin(rad);
+        double cos = Math.cos(rad);
+        double bodyOffset = (player.isCrouching() || player.getPose() == Pose.CROUCHING)
+                ? SNEAK_BODY_OFFSET
+                : BODY_OFFSET;
+        double x = bodyOffset * sin;
+        double z = -bodyOffset * cos;
+        if (RaceService.isFoxForm(player)) {
+            double scale = player.getScale();
+            double lookUp = Math.max(0.0D, -player.getXRot()) / 90.0D;
+            double back = (FOX_BACK_OFFSET_BLOCKS + FOX_PITCH_BACK_GAIN * lookUp) * scale;
+            x += sin * back;
+            z -= cos * back;
+        }
+        return new Vec3(x, 0.0D, z);
+    }
+
     private static float calculateBodyRot(float entityBodyRot, float riderHeadRot) {
         float wrappedHeadRot = Mth.wrapDegrees(riderHeadRot);
         float rotDiff = Mth.wrapDegrees(wrappedHeadRot - entityBodyRot);

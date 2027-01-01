@@ -16,7 +16,8 @@
     "ItemStackSchrodingerMixin",
     "PlayerArmorSlotMixin",
     "InventoryMenuArmorMixin",
-    "FeralNeckSupportLookMixin"
+    "FeralNeckSupportLookMixin",
+    "PlayerNameMixin"
   ],
   "client": [
     "client.FoxPlayerModelMixin",

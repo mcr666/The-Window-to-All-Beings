@@ -29,6 +29,7 @@ import winbeings.race.RaceService;
 import winbeings.registry.WBAttachments;
 import winbeings.registry.WBItems;
 import winbeings.review.ReviewNotifier;
+import winbeings.spirit.SpiritService;
 
 /**
  * 智力服务：点数读写、自然增长、行为增减、阶段权限与同步。
@@ -323,6 +324,8 @@ public final class MindService {
                 player.awardRecipes(player.server.getRecipeManager().getRecipes());
             }
         }
+        // 智力降到灵智以下的妖精会被收回初心 lv.1
+        SpiritService.enforceCultivationCap(player);
     }
 
     public static void hint(ServerPlayer player, String key) {

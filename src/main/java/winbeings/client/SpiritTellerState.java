@@ -30,11 +30,12 @@ public record SpiritTellerState(
         float experienceProgress,
         float cultivationProgress,
         boolean intelligenceComplete,
-        boolean canCultivate
+        boolean canCultivate,
+        boolean mortalHuman
 ) {
     private static final Component UNKNOWN = Component.translatable("screen.win_beings.spirit_teller.unknown");
     private static final SpiritTellerState PLACEHOLDER =
-            new SpiritTellerState(UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN, 0.0F, 0.0F, false, false);
+            new SpiritTellerState(UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN, 0.0F, 0.0F, false, false, false);
 
     public static SpiritTellerState of(Player player) {
         Race race = player == null ? null : RaceService.getRace(player);
@@ -69,8 +70,9 @@ public record SpiritTellerState(
         Component abilitySystem = abilities.isEmpty()
                 ? Component.translatable("screen.win_beings.spirit_teller.ability_system.none")
                 : AbilityService.joinAbilityNames(abilities);
+        boolean mortalHuman = !race.traits().nonHuman() && stage == SpiritStage.MORTAL;
         return new SpiritTellerState(raceName, diet, intelligence, intelligenceProgress, spirit, abilitySystem,
-                mind.progress(), cultivationProgress, mindLevel == MindLevel.WISE, canCultivate);
+                mind.progress(), cultivationProgress, mindLevel == MindLevel.WISE, canCultivate, mortalHuman);
     }
 
     /** 当前阶段内智力进度文本：“当前/所需”（以智力点为单位），最高阶段显示“已满”。 */

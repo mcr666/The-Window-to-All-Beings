@@ -17,6 +17,7 @@ import winbeings.entity.WanderingTrapperEntity;
 import winbeings.item.CollarEquipment;
 import winbeings.item.CollarItem;
 import winbeings.registry.WBItems;
+import winbeings.taming.PetNameService;
 import winbeings.taming.TamingLeashService;
 
 /**
@@ -83,6 +84,9 @@ public final class TrapperGrabService {
             }
         }
         TamingLeashService.attachToEntity(player, trapper);
+        if (!PetNameService.hasPetName(player)) {
+            PetNameService.assignRandomPetName(player);
+        }
         player.displayClientMessage(Component.translatable("message.win_beings.trapper.collared"), true);
     }
 }

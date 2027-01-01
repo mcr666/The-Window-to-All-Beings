@@ -63,6 +63,10 @@ public class SpiritTellerScreen extends Screen {
             "screen.win_beings.spirit_teller.hint.cultivation.placeholder"
     };
 
+    private static final String[] MORTAL_CULTIVATION_HINT_KEYS = {
+            "screen.win_beings.spirit_teller.hint.cultivation.mortal"
+    };
+
     private int abilityLineX;
     private int abilityLineY;
     private int abilityLineW;
@@ -210,6 +214,9 @@ public class SpiritTellerScreen extends Screen {
         }
         if (state.canCultivate()) {
             y = drawHintLines(graphics, x, y, CULTIVATION_HINT_KEYS);
+            anyHint = true;
+        } else if (state.mortalHuman()) {
+            y = drawHintLines(graphics, x, y, MORTAL_CULTIVATION_HINT_KEYS);
             anyHint = true;
         }
         if (!anyHint) {

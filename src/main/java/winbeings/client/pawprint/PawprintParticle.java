@@ -30,6 +30,10 @@ public final class PawprintParticle extends Particle {
     private static final int FADE_TICKS = 20;
 
     private final int ownerId;
+    /** 生成时按当时身体朝向冻结的第一人称偏移，之后玩家转向不影响已生成爪印 */
+    private final float frozenOffsetX;
+    private final float frozenOffsetY;
+    private final float frozenOffsetZ;
     private final float yawRad;
     private final float halfWidth;
     private final float halfLength;
@@ -46,6 +50,15 @@ public final class PawprintParticle extends Particle {
         this.yo = y;
         this.zo = z;
         this.ownerId = ownerId;
+        // 生成时按当时身体朝向冻结第一人称偏移方向，后续玩家转向不改变已生成爪印的偏移
+        Vec3 frozenOffset = Vec3.ZERO;
+        LocalPlayer localPlayer = Minecraft.getInstance().player;
+        if (localPlayer != null && ownerId == localPlayer.getId()) {
+            frozenOffset = FirstPersonLogic.computeFrozenSpawnOffset(localPlayer, yawDegrees);
+        }
+        this.frozenOffsetX = (float) frozenOffset.x;
+        this.frozenOffsetY = (float) frozenOffset.y;
+        this.frozenOffsetZ = (float) frozenOffset.z;
         this.yawRad = yawDegrees * Mth.DEG_TO_RAD;
         this.halfWidth = WIDTH_PIXELS / 16.0F * scale * 0.5F;
         this.halfLength = halfLength(scale);
@@ -100,13 +113,12 @@ public final class PawprintParticle extends Particle {
         float px = (float) (Mth.lerp(partialTick, this.xo, this.x) - cameraPos.x);
         float py = (float) (Mth.lerp(partialTick, this.yo, this.y) - cameraPos.y);
         float pz = (float) (Mth.lerp(partialTick, this.zo, this.z) - cameraPos.z);
-        // 真实第一人称渲染本地玩家时，FPM 会把玩家身体按 FirstPersonLogic 偏移后移；
-        // 仅对本地玩家自己生成的爪印施加同一偏移，使爪印与偏移后的身体对齐（其他视角/玩家不偏移）
+        // 真实第一人称渲染本地玩家时，FPM 会把玩家身体偏移后移；
+        // 仅对本地玩家自己生成的爪印施加生成时冻结的偏移，使爪印与偏移后的身体对齐（其他视角/玩家不偏移）
         if (shouldFollowFirstPersonBody()) {
-            Vec3 offset = FirstPersonLogic.getInstance().getOffset();
-            px += (float) offset.x;
-            py += (float) offset.y;
-            pz += (float) offset.z;
+            px += this.frozenOffsetX;
+            py += this.frozenOffsetY;
+            pz += this.frozenOffsetZ;
         }
         // 贴地水平面片：局部 +Z（纹理上方）对齐玩家身体朝向，宽度沿局部 X
         float forwardX = -Mth.sin(this.yawRad);

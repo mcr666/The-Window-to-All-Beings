@@ -6,13 +6,16 @@ import net.minecraft.world.level.GameRules;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import winbeings.WinBeings;
 import winbeings.race.InventoryRules;
 import winbeings.race.RaceService;
+import winbeings.registry.WBMobEffects;
 import winbeings.spirit.SpiritService;
+import winbeings.spirit.SpiritStage;
 import winbeings.spirit.SpiritMana;
 
 @EventBusSubscriber(modid = WinBeings.MODID)
@@ -67,6 +70,24 @@ public final class SpiritEvents {
                 original.getInventory().setItem(slot, ItemStack.EMPTY);
             }
         }
+    }
+
+    /** 平凡修为的人类首次获得“修炼”状态时，晋升为初心。 */
+    @SubscribeEvent
+    public static void onEffectAdded(MobEffectEvent.Added event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!event.getEffectInstance().is(WBMobEffects.CULTIVATION)) {
+            return;
+        }
+        if (RaceService.isNonHuman(player)) {
+            return;
+        }
+        if (SpiritService.getStage(player) != SpiritStage.MORTAL) {
+            return;
+        }
+        SpiritService.setStage(player, SpiritStage.BEGINNER, 1);
     }
 
     @SubscribeEvent
