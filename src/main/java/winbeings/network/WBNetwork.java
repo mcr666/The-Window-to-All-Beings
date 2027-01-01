@@ -23,6 +23,8 @@ public final class WBNetwork {
         registrar.playToClient(SyncClawthornPayload.TYPE, SyncClawthornPayload.STREAM_CODEC, SyncClawthornPayload::handleData);
         registrar.playToClient(SyncAbilityPayload.TYPE, SyncAbilityPayload.STREAM_CODEC, SyncAbilityPayload::handleData);
         registrar.playToServer(UseAbilityPayload.TYPE, UseAbilityPayload.STREAM_CODEC, UseAbilityPayload::handleData);
+        registrar.playToServer(SwitchAbilityPayload.TYPE, SwitchAbilityPayload.STREAM_CODEC,
+                SwitchAbilityPayload::handleData);
         registrar.playToClient(ChronicleStatePayload.TYPE, ChronicleStatePayload.STREAM_CODEC,
                 ChronicleStatePayload::handleData);
         registrar.playToServer(ChronicleEditPayload.TYPE, ChronicleEditPayload.STREAM_CODEC,

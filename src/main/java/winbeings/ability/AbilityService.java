@@ -166,6 +166,35 @@ public final class AbilityService {
         return true;
     }
 
+    /** 快捷键切换：在已拥有的主动能力中循环切换当前选中能力，并在动作栏提示切换后的能力名。 */
+    public static void cycleSelected(ServerPlayer player) {
+        AbilityData data = getData(player);
+        List<SpiritAbility> actives = new ArrayList<>();
+        for (String id : data.owned()) {
+            SpiritAbility ability = SpiritAbility.byId(id);
+            if (ability != null && ability.active()) {
+                actives.add(ability);
+            }
+        }
+        if (actives.isEmpty()) {
+            hint(player, "message.win_beings.ability.none_selected");
+            return;
+        }
+        int current = -1;
+        for (int i = 0; i < actives.size(); i++) {
+            if (actives.get(i).id().equals(data.selected())) {
+                current = i;
+                break;
+            }
+        }
+        SpiritAbility next = actives.get((current + 1) % actives.size());
+        if (!next.id().equals(data.selected())) {
+            setData(player, data.withSelected(next.id()));
+        }
+        player.displayClientMessage(Component.translatable("message.win_beings.ability.switched",
+                Component.translatable(next.nameKey())), true);
+    }
+
     /** 命令重置：清空全部能力、冷却与临时状态。 */
     public static void reset(ServerPlayer player) {
         clearTransient(player);

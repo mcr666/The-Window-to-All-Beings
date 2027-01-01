@@ -1,5 +1,7 @@
 package winbeings.client.hud;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.DeltaTracker;
@@ -34,6 +36,7 @@ public final class SpiritManaHud implements LayeredDraw.Layer {
     private static final int QUARTERS_PER_ICON = 4;
     private static final int ROW_WIDTH = ICON_COUNT * ICON_SPACING;
     private static final long FULL_LINGER_MS = 3000L;
+    private static final long FADE_MS = 1000L;
     private static final int TEXT_COLOR = ChatFormatting.AQUA.getColor();
 
     private static long lastNotFullMs = -1L;
@@ -52,10 +55,17 @@ public final class SpiritManaHud implements LayeredDraw.Layer {
         }
         long now = Util.getMillis();
         boolean full = current >= max - 0.01F;
+        float alpha = 1.0F;
         if (!full) {
             lastNotFullMs = now;
         } else if (lastNotFullMs < 0L || now - lastNotFullMs >= FULL_LINGER_MS) {
             return;
+        } else {
+            alpha = Math.max(0.0F, Math.min(1.0F,
+                    (FULL_LINGER_MS - (now - lastNotFullMs)) / (float) FADE_MS));
+            if (alpha <= 0.0F) {
+                return;
+            }
         }
 
         int right = guiGraphics.guiWidth() / 2 + 91;
@@ -67,6 +77,8 @@ public final class SpiritManaHud implements LayeredDraw.Layer {
         int totalQuarters = Math.min(ICON_COUNT * QUARTERS_PER_ICON,
                 (int) Math.floor(progress * ICON_COUNT * QUARTERS_PER_ICON + 1.0E-4F));
 
+        RenderSystem.enableBlend();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
         for (int i = 0; i < ICON_COUNT; i++) {
             int iconX = rowX + i * ICON_SPACING;
             guiGraphics.blit(ICON_EMPTY, iconX, y, 0, 0, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
@@ -78,11 +90,14 @@ public final class SpiritManaHud implements LayeredDraw.Layer {
                 guiGraphics.disableScissor();
             }
         }
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.disableBlend();
 
         int mana = (int) current;
         int maxMana = (int) max;
         String manaFraction = mana + "/" + maxMana;
         int textX = rowX + ROW_WIDTH / 2 - minecraft.font.width(manaFraction) / 2;
-        guiGraphics.drawString(minecraft.font, manaFraction, textX, y - 10, TEXT_COLOR, true);
+        int textColor = (Math.round(((TEXT_COLOR >>> 24) & 0xFF) * alpha) << 24) | (TEXT_COLOR & 0xFFFFFF);
+        guiGraphics.drawString(minecraft.font, manaFraction, textX, y - 10, textColor, true);
     }
 }

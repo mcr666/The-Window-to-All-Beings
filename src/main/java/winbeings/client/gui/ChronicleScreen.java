@@ -624,8 +624,17 @@ public class ChronicleScreen extends Screen {
         if (this.minecraft == null) {
             return;
         }
+        List<SpiritAbility> grantable = grantableAbilities();
+        SpiritAbility initial = grantable.isEmpty()
+                ? null
+                : grantable.get(clampIndex(this.grantIndex, grantable.size()));
         this.minecraft.setScreen(new AbilityBrowseScreen(this, List.of(SpiritAbility.values()),
-                new HashSet<>(ownedAbilities()), false));
+                new HashSet<>(ownedAbilities()), false, initial, ability -> {
+                    int index = grantableAbilities().indexOf(ability);
+                    if (index >= 0) {
+                        this.grantIndex = index;
+                    }
+                }));
     }
 
     private void sendEdit(String action, String value) {

@@ -31,7 +31,7 @@ public final class MindChangeHud implements LayeredDraw.Layer {
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(WinBeings.MODID, "textures/gui/mind_icons.png");
     private static final long DURATION_MS = 5000L;
-    private static final long FADE_MS = 400L;
+    private static final long FADE_MS = 1000L;
     private static final int MARGIN = 6;
     private static final int ICON_COUNT = 10;
     private static final int ICON_WIDTH = 9;

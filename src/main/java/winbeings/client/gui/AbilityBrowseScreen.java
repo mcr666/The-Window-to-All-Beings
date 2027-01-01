@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -42,9 +43,11 @@ public class AbilityBrowseScreen extends Screen {
     private static final int DETAIL_TOP = 44;
     private static final int DETAIL_LINE = 11;
     private static final int BACK_W = 64;
+    private static final int SELECT_W = 64;
     private static final int BACK_H = 18;
     private static final int BACK_MARGIN_RIGHT = 10;
     private static final int BACK_MARGIN_BOTTOM = 8;
+    private static final int BUTTON_GAP = 6;
     private static final int PANEL_TEXTURE_W = 480;
     private static final int PANEL_TEXTURE_H = 640;
     private static final ResourceLocation PANEL_TEXTURE =
@@ -62,6 +65,7 @@ public class AbilityBrowseScreen extends Screen {
     private static final int COLOR_UNIMPLEMENTED = 0xFFA05A2C;
     private static final int COLOR_BUTTON = 0xFFE3CC9B;
     private static final int COLOR_BUTTON_HOVER = 0xFFEDD9B0;
+    private static final int COLOR_BUTTON_DISABLED = 0xFFD8C7A4;
     private static final int COLOR_SCROLL_TRACK = 0xFFD2BD95;
     private static final int COLOR_SCROLL_THUMB = 0xFF8B6914;
 
@@ -69,6 +73,7 @@ public class AbilityBrowseScreen extends Screen {
     private final List<SpiritAbility> allAbilities;
     private final Set<SpiritAbility> owned;
     private final boolean ownedOnly;
+    private final Consumer<SpiritAbility> onSelect;
     private final List<SpiritAbility> filtered = new ArrayList<>();
 
     private EditBox searchBox;
@@ -77,12 +82,20 @@ public class AbilityBrowseScreen extends Screen {
     private SpiritAbility selected;
 
     public AbilityBrowseScreen(Screen parent, List<SpiritAbility> abilities, Set<SpiritAbility> owned, boolean ownedOnly) {
+        this(parent, abilities, owned, ownedOnly, null, null);
+    }
+
+    public AbilityBrowseScreen(Screen parent, List<SpiritAbility> abilities, Set<SpiritAbility> owned, boolean ownedOnly,
+                               SpiritAbility initialSelected, Consumer<SpiritAbility> onSelect) {
         super(Component.translatable(PREFIX + "title"));
         this.parent = parent;
         this.allAbilities = List.copyOf(abilities);
         this.owned = Set.copyOf(owned);
         this.ownedOnly = ownedOnly;
-        this.selected = this.allAbilities.isEmpty() ? null : this.allAbilities.get(0);
+        this.onSelect = onSelect;
+        this.selected = initialSelected != null && this.allAbilities.contains(initialSelected)
+                ? initialSelected
+                : (this.allAbilities.isEmpty() ? null : this.allAbilities.get(0));
         applyFilter();
     }
 
@@ -100,6 +113,10 @@ public class AbilityBrowseScreen extends Screen {
 
     private int backButtonY(int oy) {
         return oy + PANEL_H - BACK_H - BACK_MARGIN_BOTTOM;
+    }
+
+    private int selectButtonX(int ox) {
+        return backButtonX(ox) - SELECT_W - BUTTON_GAP;
     }
 
     private int maxScroll() {
@@ -176,6 +193,9 @@ public class AbilityBrowseScreen extends Screen {
         renderList(graphics, ox, oy, mouseX, mouseY);
         renderDetail(graphics, ox, oy);
         renderBackButton(graphics, ox, oy, mouseX, mouseY);
+        if (this.onSelect != null) {
+            renderSelectButton(graphics, ox, oy, mouseX, mouseY);
+        }
 
         Component count = Component.translatable(PREFIX + "count", this.filtered.size(), this.allAbilities.size());
         graphics.drawString(this.font, count, ox + LIST_X, oy + PANEL_H - 13, COLOR_TEXT_MUTED, false);
@@ -232,7 +252,8 @@ public class AbilityBrowseScreen extends Screen {
 
     private void renderDetail(GuiGraphics graphics, int ox, int oy) {
         int x = ox + DETAIL_X;
-        graphics.drawString(this.font, Component.translatable(PREFIX + (this.ownedOnly ? "scope.owned" : "scope.all")),
+        String scopeKey = this.ownedOnly ? "scope.owned" : (this.onSelect != null ? "scope.select" : "scope.all");
+        graphics.drawString(this.font, Component.translatable(PREFIX + scopeKey),
                 x, oy + DETAIL_Y, COLOR_TEXT_MUTED, false);
         int y = oy + DETAIL_TOP;
         if (this.selected == null) {
@@ -305,13 +326,23 @@ public class AbilityBrowseScreen extends Screen {
     }
 
     private void renderBackButton(GuiGraphics graphics, int ox, int oy, int mouseX, int mouseY) {
-        int x = backButtonX(ox);
-        int y = backButtonY(oy);
-        boolean hovered = isInside(mouseX, mouseY, x, y, BACK_W, BACK_H);
-        graphics.fill(x - 1, y - 1, x + BACK_W + 1, y + BACK_H + 1, COLOR_BORDER);
-        graphics.fill(x, y, x + BACK_W, y + BACK_H, hovered ? COLOR_BUTTON_HOVER : COLOR_BUTTON);
-        graphics.drawCenteredString(this.font, Component.translatable(PREFIX + "back"),
-                x + BACK_W / 2, y + (BACK_H - 8) / 2, COLOR_TEXT);
+        drawSmallButton(graphics, backButtonX(ox), backButtonY(oy), BACK_W, BACK_H,
+                Component.translatable(PREFIX + "back"), mouseX, mouseY, true);
+    }
+
+    private void renderSelectButton(GuiGraphics graphics, int ox, int oy, int mouseX, int mouseY) {
+        drawSmallButton(graphics, selectButtonX(ox), backButtonY(oy), SELECT_W, BACK_H,
+                Component.translatable(PREFIX + "confirm"), mouseX, mouseY, this.selected != null);
+    }
+
+    private void drawSmallButton(GuiGraphics graphics, int x, int y, int w, int h, Component label,
+                                 int mouseX, int mouseY, boolean enabled) {
+        boolean hovered = enabled && isInside(mouseX, mouseY, x, y, w, h);
+        graphics.fill(x - 1, y - 1, x + w + 1, y + h + 1, COLOR_BORDER);
+        int fill = !enabled ? COLOR_BUTTON_DISABLED : (hovered ? COLOR_BUTTON_HOVER : COLOR_BUTTON);
+        graphics.fill(x, y, x + w, y + h, fill);
+        graphics.drawCenteredString(this.font, label, x + w / 2, y + (h - 8) / 2,
+                enabled ? COLOR_TEXT : COLOR_TEXT_MUTED);
     }
 
     private static boolean isInside(double mouseX, double mouseY, int x, int y, int w, int h) {
@@ -325,6 +356,12 @@ public class AbilityBrowseScreen extends Screen {
         if (button == 0) {
             int ox = panelX();
             int oy = panelY();
+            if (this.onSelect != null && this.selected != null
+                    && isInside(mouseX, mouseY, selectButtonX(ox), backButtonY(oy), SELECT_W, BACK_H)) {
+                this.onSelect.accept(this.selected);
+                returnToParent();
+                return true;
+            }
             if (isInside(mouseX, mouseY, backButtonX(ox), backButtonY(oy), BACK_W, BACK_H)) {
                 returnToParent();
                 return true;

@@ -28,10 +28,18 @@ public final class WBKeyMappings {
             GLFW.GLFW_KEY_R,
             CATEGORY);
 
+    public static final KeyMapping SWITCH_ABILITY = new KeyMapping(
+            "key.win_beings.switch_ability",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_G,
+            CATEGORY);
+
     @SubscribeEvent
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(SPIRIT_TELLER);
         event.register(ABILITY);
+        event.register(SWITCH_ABILITY);
     }
 
     private WBKeyMappings() {

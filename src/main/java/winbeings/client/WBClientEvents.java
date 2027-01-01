@@ -7,6 +7,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import winbeings.WinBeings;
+import winbeings.network.SwitchAbilityPayload;
 import winbeings.network.UseAbilityPayload;
 
 @EventBusSubscriber(modid = WinBeings.MODID, value = Dist.CLIENT)
@@ -22,6 +23,11 @@ public final class WBClientEvents {
         while (WBKeyMappings.ABILITY.consumeClick()) {
             if (minecraft.screen == null && minecraft.player != null) {
                 PacketDistributor.sendToServer(new UseAbilityPayload());
+            }
+        }
+        while (WBKeyMappings.SWITCH_ABILITY.consumeClick()) {
+            if (minecraft.screen == null && minecraft.player != null) {
+                PacketDistributor.sendToServer(new SwitchAbilityPayload());
             }
         }
     }
