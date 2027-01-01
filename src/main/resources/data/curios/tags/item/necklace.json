@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "win_beings:feralizing_collar",
-    "win_beings:spirit_locker_collar"
+    "win_beings:spirit_locker_collar",
+    "win_beings:collar",
+    "win_beings:taming_collar"
   ]
 }

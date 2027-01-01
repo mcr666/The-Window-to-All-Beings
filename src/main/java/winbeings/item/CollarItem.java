@@ -22,11 +22,18 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 
 /**
- * 项圈类饰品：自带绑定诅咒，可装备至头盔槽（装有 Curios 时也可放入项链槽）。
+ * 项圈类饰品：可装备至头盔槽（装有 Curios 时也可放入项链槽）；诅咒款自带绑定诅咒。
  */
 public class CollarItem extends Item implements Equipable {
-    public CollarItem(Properties properties) {
+    private final boolean cursed;
+
+    public CollarItem(Properties properties, boolean cursed) {
         super(properties);
+        this.cursed = cursed;
+    }
+
+    public boolean isCursed() {
+        return cursed;
     }
 
     @Override
@@ -37,14 +44,18 @@ public class CollarItem extends Item implements Equipable {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        ensureBindingCurse(stack, level);
+        if (cursed) {
+            ensureBindingCurse(stack, level);
+        }
         return this.swapWithEquipmentSlot(this, level, player, hand);
     }
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, level, entity, slot, selected);
-        ensureBindingCurse(stack, level);
+        if (cursed) {
+            ensureBindingCurse(stack, level);
+        }
     }
 
     @Override

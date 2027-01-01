@@ -11,13 +11,17 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -38,6 +42,7 @@ import winbeings.spirit.SpiritData;
 import winbeings.spirit.SpiritMana;
 import winbeings.spirit.SpiritService;
 import winbeings.spirit.SpiritStage;
+import winbeings.taming.TamingLeashService;
 
 /**
  * /wab origin <gui|set|get> [玩家]
@@ -55,6 +60,9 @@ public final class WBCommands {
     private static final String ARG_STAGE = "stage";
     private static final String ARG_ENABLED = "enabled";
     private static final String ARG_ABILITY = "ability";
+    private static final String ARG_TARGET = "target";
+    private static final String ARG_HOLDER = "holder";
+    private static final String ARG_POS = "pos";
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
@@ -87,7 +95,58 @@ public final class WBCommands {
                 .then(buildMindCommand())
                 .then(buildSpiritCommand())
                 .then(buildAbilityCommand())
-                .then(buildColorCommand()));
+                .then(buildColorCommand())
+                .then(buildLockCommand()));
+    }
+
+    // ==================== 拴系命令 ====================
+
+    private static LiteralArgumentBuilder<CommandSourceStack> buildLockCommand() {
+        LiteralArgumentBuilder<CommandSourceStack> lock = Commands.literal("lock");
+        lock.then(Commands.argument(ARG_TARGET, EntityArgument.entity())
+                .then(Commands.argument(ARG_HOLDER, EntityArgument.entity())
+                        .executes(WBCommands::lockToEntity))
+                .then(Commands.argument(ARG_POS, BlockPosArgument.blockPos())
+                        .executes(WBCommands::lockToPosition)));
+        return lock;
+    }
+
+    private static int lockToEntity(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        Entity target = EntityArgument.getEntity(ctx, ARG_TARGET);
+        Entity holder = EntityArgument.getEntity(ctx, ARG_HOLDER);
+        if (target == holder) {
+            source.sendFailure(Component.translatable("command.win_beings.lock.same"));
+            return 0;
+        }
+        if (target.level() != holder.level()) {
+            source.sendFailure(Component.translatable("command.win_beings.lock.different_level"));
+            return 0;
+        }
+        if (!TamingLeashService.lockToEntity(target, holder)) {
+            source.sendFailure(Component.translatable("command.win_beings.lock.failed"));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("command.win_beings.lock.success_holder",
+                target.getDisplayName(), holder.getDisplayName()), true);
+        return 1;
+    }
+
+    private static int lockToPosition(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        Entity target = EntityArgument.getEntity(ctx, ARG_TARGET);
+        BlockPos pos = BlockPosArgument.getLoadedBlockPos(ctx, ARG_POS);
+        if (target.level() != source.getLevel()) {
+            source.sendFailure(Component.translatable("command.win_beings.lock.different_level"));
+            return 0;
+        }
+        if (!TamingLeashService.lockToPosition(target, pos)) {
+            source.sendFailure(Component.translatable("command.win_beings.lock.failed"));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("command.win_beings.lock.success_pos",
+                target.getDisplayName(), pos.getX(), pos.getY(), pos.getZ()), true);
+        return 1;
     }
 
     // ==================== 智力命令 ====================

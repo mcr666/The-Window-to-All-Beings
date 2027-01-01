@@ -34,6 +34,7 @@ import winbeings.appearance.AppearanceService;
 import winbeings.clawthorn.ClawthornService;
 import winbeings.client.clawthorn.ClawTipsModel;
 import winbeings.client.clawthorn.ClawthornLayer;
+import winbeings.client.collar.CollarRenderer;
 import winbeings.client.firstperson.FirstPersonLogic;
 import winbeings.client.firstperson.FirstPersonManager;
 import winbeings.client.pawprint.PawprintSpawner;
@@ -270,6 +271,10 @@ public final class FoxFormRenderer {
         int packedOverlayCoords = LivingEntityRenderer.getOverlayCoords(entity, 0);
         model.renderToBuffer(poseStack, vertexConsumer, event.getPackedLight(), packedOverlayCoords, -1);
         renderAppearanceLayers(model, poseStack, event.getMultiBufferSource(), event.getPackedLight(), packedOverlayCoords, entity);
+        // 项圈：兽形同样挂在头部骨骼上（第一人称隐藏头部时跳过）
+        if (!firstPerson && !entity.isSpectator() && !entity.isInvisible()) {
+            CollarRenderer.renderOnHead(entity, model.head, poseStack, event.getMultiBufferSource(), event.getPackedLight());
+        }
         // 兽形也渲染爪尖（不渲染肉垫）：沿兽形模型四肢当前姿态绘制
         if (ClawthornService.isActive(entity) && !entity.isSpectator() && !entity.isInvisible()) {
             renderFoxClaws(model, poseStack, event.getMultiBufferSource(), event.getPackedLight());

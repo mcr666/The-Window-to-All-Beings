@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "triggered=false": {
+      "model": "win_beings:block/bear_trap_open"
+    },
+    "triggered=true": {
+      "model": "win_beings:block/bear_trap_closed"
+    }
+  }
+}

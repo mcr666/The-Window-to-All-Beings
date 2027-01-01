@@ -14,6 +14,7 @@ import winbeings.config.WBConfig;
 import winbeings.config.WBServerConfig;
 import winbeings.network.WBNetwork;
 import winbeings.registry.WBAttachments;
+import winbeings.registry.WBBlocks;
 import winbeings.registry.WBCreativeTabs;
 import winbeings.registry.WBEntities;
 import winbeings.registry.WBItems;
@@ -29,6 +30,8 @@ public class WinBeings {
     public WinBeings(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.CLIENT, WBConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, WBServerConfig.SPEC);
+        WBBlocks.BLOCKS.register(modEventBus);
+        WBBlocks.BLOCK_ENTITIES.register(modEventBus);
         WBItems.REGISTRY.register(modEventBus);
         WBEntities.REGISTRY.register(modEventBus);
         WBCreativeTabs.REGISTRY.register(modEventBus);

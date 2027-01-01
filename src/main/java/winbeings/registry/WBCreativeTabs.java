@@ -30,9 +30,12 @@ public final class WBCreativeTabs {
                         output.accept(WBItems.RAINBOW_FLOWER.get());
                         output.accept(WBItems.FERALIZING_COLLAR.get());
                         output.accept(WBItems.SPIRIT_LOCKER_COLLAR.get());
+                        output.accept(WBItems.COLLAR.get());
+                        output.accept(WBItems.TAMING_COLLAR.get());
                         output.accept(WBItems.LOST_REMNANT_SOUL.get());
                         output.accept(WBItems.BEAST_SOUL.get());
                         output.accept(WBItems.SPIRIT_BOTTLE.get());
+                        output.accept(WBItems.BEAR_TRAP.get());
                         output.accept(PotionContents.createItemStack(Items.POTION, WBPotions.CULTIVATION));
                         output.accept(PotionContents.createItemStack(Items.SPLASH_POTION, WBPotions.CULTIVATION));
                         output.accept(PotionContents.createItemStack(Items.LINGERING_POTION, WBPotions.CULTIVATION));

@@ -20,6 +20,7 @@ import winbeings.spirit.SpiritMana;
  * 灵力条 HUD：图标条样式参考 DragonSurvival 的 MagicHUD（9×9 图标、每行 9 格）。
  * 位于饥饿值与氧气值上方（基于原版 rightHeight 定位并向上占位），
  * 按上限百分比填充，每格图标以 1/4 为最小单位（共 36 个四分位）。
+ * 灵力数值文本绘制在图标条右侧并垂直居中。
  * 仅在灵力不满时显示；回满后保留 3 秒再消失。
  */
 @OnlyIn(Dist.CLIENT)
@@ -96,8 +97,9 @@ public final class SpiritManaHud implements LayeredDraw.Layer {
         int mana = (int) current;
         int maxMana = (int) max;
         String manaFraction = mana + "/" + maxMana;
-        int textX = rowX + ROW_WIDTH / 2 - minecraft.font.width(manaFraction) / 2;
+        int textX = right + 4;
+        int textY = y + (ICON_SIZE - minecraft.font.lineHeight) / 2;
         int textColor = (Math.round(((TEXT_COLOR >>> 24) & 0xFF) * alpha) << 24) | (TEXT_COLOR & 0xFFFFFF);
-        guiGraphics.drawString(minecraft.font, manaFraction, textX, y - 10, textColor, true);
+        guiGraphics.drawString(minecraft.font, manaFraction, textX, textY, textColor, true);
     }
 }

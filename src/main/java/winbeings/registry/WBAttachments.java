@@ -13,6 +13,7 @@ import winbeings.attachment.RaceData;
 import winbeings.clawthorn.ClawthornData;
 import winbeings.mind.MindData;
 import winbeings.spirit.SpiritData;
+import winbeings.taming.TamingLeashData;
 
 public final class WBAttachments {
     public static final DeferredRegister<AttachmentType<?>> REGISTRY =
@@ -52,6 +53,12 @@ public final class WBAttachments {
             () -> AttachmentType.builder(() -> AbilityData.DEFAULT)
                     .serialize(AbilityData.CODEC)
                     .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<TamingLeashData>> TAMING_LEASH = REGISTRY.register("taming_leash",
+            () -> AttachmentType.builder(() -> TamingLeashData.EMPTY)
+                    .serialize(TamingLeashData.CODEC)
+                    .sync(TamingLeashData.STREAM_CODEC)
                     .build());
 
     private WBAttachments() {

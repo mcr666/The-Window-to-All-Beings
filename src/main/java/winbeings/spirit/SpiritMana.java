@@ -22,11 +22,14 @@ public final class SpiritMana {
     public static final float MANA_PER_TOTAL_LEVEL = 10.0F;
     /** 停止消耗灵力后等待 3 秒（60 tick）才开始回复。 */
     public static final int REGEN_DELAY_TICKS = 60;
-    /** 每 tick 回复总上限的 0.5%。 */
-    public static final float REGEN_FRACTION_PER_TICK = 0.005F;
+    /** 每 tick 回复总上限的 0.25%（即每秒 5%）。 */
+    public static final float REGEN_FRACTION_PER_TICK = 0.0025F;
     private static final int SYNC_INTERVAL_TICKS = 10;
+    /** 客户端显示用的平滑速率（每秒），把每 10 tick 同步一次的跳变插值成逐帧连续增长。 */
+    private static final float CLIENT_SMOOTH_RATE = 12.0F;
 
     private static final Map<Integer, float[]> CLIENT_MANA = new ConcurrentHashMap<>();
+    private static final Map<Integer, float[]> CLIENT_DISPLAY = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_MANA_USE_TICKS = new ConcurrentHashMap<>();
 
     private SpiritMana() {
@@ -46,7 +49,7 @@ public final class SpiritMana {
         }
         if (player.level().isClientSide) {
             float[] cached = CLIENT_MANA.get(player.getId());
-            return cached != null ? cached[0] : maxMana(player);
+            return cached != null ? smoothClientMana(player.getId(), cached[0]) : maxMana(player);
         }
         float mana = SpiritService.getData(player).currentMana();
         float max = maxMana(player);
@@ -93,7 +96,7 @@ public final class SpiritMana {
         return true;
     }
 
-    /** 服务端每 tick 调用：佩戴缚灵项圈时灵力锁定为 0；否则停止消耗 3 秒后每 tick 回复总上限的 0.5%，并定期同步当前值。 */
+    /** 服务端每 tick 调用：佩戴缚灵项圈时灵力锁定为 0；否则停止消耗 3 秒后每 tick 回复总上限的 0.25%，并定期同步当前值。 */
     public static void tickRegen(ServerPlayer player) {
         SpiritData data = SpiritService.getData(player);
         if (CollarEquipment.isSpiritLockerWorn(player)) {
@@ -133,5 +136,26 @@ public final class SpiritMana {
 
     public static void rememberClientMana(int entityId, float currentMana, float maxMana) {
         CLIENT_MANA.put(entityId, new float[]{currentMana, maxMana});
+    }
+
+    /** 客户端显示值：按真实时间指数逼近同步到的目标值，使每 tick 恢复在界面上逐帧连续增长。 */
+    private static float smoothClientMana(int entityId, float target) {
+        long now = System.currentTimeMillis();
+        float[] state = CLIENT_DISPLAY.get(entityId);
+        if (state == null) {
+            CLIENT_DISPLAY.put(entityId, new float[]{target, now});
+            return target;
+        }
+        float display = state[0];
+        float deltaSeconds = Math.min((now - state[1]) / 1000.0F, 0.5F);
+        state[1] = now;
+        if (deltaSeconds > 0.0F) {
+            display += (target - display) * (1.0F - (float) Math.exp(-deltaSeconds * CLIENT_SMOOTH_RATE));
+            if (Math.abs(target - display) < 0.01F) {
+                display = target;
+            }
+        }
+        state[0] = display;
+        return display;
     }
 }
