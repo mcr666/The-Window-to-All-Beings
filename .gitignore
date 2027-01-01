@@ -18,6 +18,8 @@ logs/
 # 本地文档（不随仓库上传）
 docs/
 wiki/
+agents.md
+.gitignore
 
 # 截图/临时目录
 .screenshots/
