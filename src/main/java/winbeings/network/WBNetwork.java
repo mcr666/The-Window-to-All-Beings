@@ -29,5 +29,11 @@ public final class WBNetwork {
                 ChronicleStatePayload::handleData);
         registrar.playToServer(ChronicleEditPayload.TYPE, ChronicleEditPayload.STREAM_CODEC,
                 ChronicleEditPayload::handleData);
+        registrar.playToClient(SyncTrapperGrabPayload.TYPE, SyncTrapperGrabPayload.STREAM_CODEC,
+                SyncTrapperGrabPayload::handleData);
+        registrar.playToServer(TrapperStrugglePayload.TYPE, TrapperStrugglePayload.STREAM_CODEC,
+                TrapperStrugglePayload::handleData);
+        registrar.playToClient(SyncTrapperGrabbedPayload.TYPE, SyncTrapperGrabbedPayload.STREAM_CODEC,
+                SyncTrapperGrabbedPayload::handleData);
     }
 }

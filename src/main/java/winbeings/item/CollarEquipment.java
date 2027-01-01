@@ -28,6 +28,10 @@ public final class CollarEquipment {
         return isWorn(player, WBItems.TAMING_COLLAR.get());
     }
 
+    public static boolean isFeralNeckSupportWorn(Player player) {
+        return isWorn(player, WBItems.FERAL_NECK_SUPPORT.get());
+    }
+
     /** 是否佩戴任意一种项圈（含 Curios 项链槽）。 */
     public static boolean isCollarWorn(Player player) {
         return !getWornCollar(player).isEmpty();
@@ -41,6 +45,21 @@ public final class CollarEquipment {
         }
         if (ModList.get().isLoaded("curios")) {
             ItemStack curio = CuriosCompat.findEquipped(player, stack -> stack.getItem() instanceof CollarItem);
+            if (!curio.isEmpty()) {
+                return curio;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** 返回当前佩戴的兽性颈托（头盔槽优先，其次 Curios 项链槽）；未佩戴返回空。 */
+    public static ItemStack getWornNeckSupport(Player player) {
+        ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
+        if (head.getItem() instanceof FeralNeckSupportItem) {
+            return head;
+        }
+        if (ModList.get().isLoaded("curios")) {
+            ItemStack curio = CuriosCompat.findEquipped(player, stack -> stack.getItem() instanceof FeralNeckSupportItem);
             if (!curio.isEmpty()) {
                 return curio;
             }

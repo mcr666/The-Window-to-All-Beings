@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import winbeings.WinBeings;
+import winbeings.client.trapper.TrapperGrabClientState;
 import winbeings.race.RaceService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
@@ -583,6 +584,10 @@ public final class FoxBedrockPlayerAnimator {
 	}
 
 	private static AnimationState animationState(LivingEntity entity, float limbSwingAmount, AnimationState previous) {
+		// 被流浪猎人抱起：播放 feral_sleep 动画
+		if (entity instanceof Player player && TrapperGrabClientState.isEntityGrabbed(player.getId())) {
+			return AnimationState.SLEEP;
+		}
 		// 坐在载具上（矿车/船等）：使用潜行待机动画作为坐姿
 		if (entity.isPassenger()) {
 			return AnimationState.SNEAK_IDLE;

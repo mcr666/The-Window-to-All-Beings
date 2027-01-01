@@ -42,6 +42,7 @@ import winbeings.spirit.SpiritService;
 /**
  * 捕兽夹方块（移植自 Trapcraft 的 BearTrapBlock）：
  * 可踩入触发，困住非人类生物与兽形玩家；右键可手动收起未夹住实体的夹子。
+ * 诅咒变种（{@link CursedBearTrapBlock}）额外封锁被困玩家的破坏、放置与灵力使用，并施加失明。
  */
 public class BearTrapBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
 
@@ -51,11 +52,23 @@ public class BearTrapBlock extends BaseEntityBlock implements SimpleWaterloggedB
 
     public static final MapCodec<BearTrapBlock> CODEC = simpleCodec(BearTrapBlock::new);
 
+    private final boolean cursed;
+
     public BearTrapBlock(Properties properties) {
+        this(properties, false);
+    }
+
+    protected BearTrapBlock(Properties properties, boolean cursed) {
         super(properties);
+        this.cursed = cursed;
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(TRIGGERED, Boolean.FALSE)
                 .setValue(WATERLOGGED, Boolean.FALSE));
+    }
+
+    /** 是否为诅咒捕兽夹。 */
+    public boolean isCursed() {
+        return this.cursed;
     }
 
     @Override

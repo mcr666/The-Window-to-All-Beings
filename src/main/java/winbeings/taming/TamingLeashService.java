@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Leashable;
@@ -23,7 +24,7 @@ import winbeings.registry.WBAttachments;
  */
 public final class TamingLeashService {
     private static final double SLACK_DISTANCE = 6.0D;
-    private static final double BREAK_DISTANCE = 10.0D;
+    private static final double BREAK_DISTANCE = 9.0D;
     private static final double TIE_RADIUS = 7.0D;
 
     private TamingLeashService() {
@@ -49,6 +50,11 @@ public final class TamingLeashService {
 
     public static void attachToKnot(Player wearer, LeashFenceKnotEntity knot) {
         setData(wearer, new TamingLeashData(knot.getId(), Optional.empty(), Optional.of(knot.blockPosition()), true));
+    }
+
+    /** 被任意实体（如流浪猎人）用驯服项圈拴住：限制交互。 */
+    public static void attachToEntity(Player wearer, Entity holder) {
+        setData(wearer, new TamingLeashData(holder.getId(), Optional.of(holder.getUUID()), Optional.empty(), true));
     }
 
     /** /wab lock 指令：拴到实体（玩家或生物），不限制交互。 */
@@ -169,8 +175,15 @@ public final class TamingLeashService {
         }
         double distance = anchor.distanceTo(player.position());
         if (distance > BREAK_DISTANCE) {
-            detach(player, data.restrictive());
-            return;
+            // 绳子拉直时把被拴者限制在最大长度内，而不是直接断开
+            Vec3 clamped = anchor.add(player.position().subtract(anchor).scale(BREAK_DISTANCE / distance));
+            if (player instanceof ServerPlayer serverPlayer && player.level() instanceof ServerLevel serverLevel) {
+                serverPlayer.teleportTo(serverLevel, clamped.x, clamped.y, clamped.z,
+                        serverPlayer.getYRot(), serverPlayer.getXRot());
+            } else {
+                player.setPos(clamped.x, clamped.y, clamped.z);
+            }
+            distance = BREAK_DISTANCE;
         }
         if (distance > SLACK_DISTANCE) {
             Vec3 delta = anchor.subtract(player.position());
@@ -181,6 +194,8 @@ public final class TamingLeashService {
             double z = Math.copySign(direction.z * direction.z * 0.4D, direction.z);
             player.addDeltaMovement(new Vec3(x, y, z));
             player.hasImpulse = true;
+            // 服务端玩家需要标记 hurtMarked 才会把拉拽速度同步给客户端
+            player.hurtMarked = true;
             player.resetFallDistance();
         }
     }

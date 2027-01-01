@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SES",
+    "ECE",
+    "SES"
+  ],
+  "key": {
+    "S": {
+      "item": "win_beings:broken_remnant_soul"
+    },
+    "E": {
+      "item": "win_beings:curse_essence"
+    },
+    "C": {
+      "item": "win_beings:collar"
+    }
+  },
+  "result": {
+    "id": "win_beings:spirit_locker_collar",
+    "count": 1
+  }
+}

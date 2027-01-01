@@ -43,6 +43,8 @@ public final class PawprintSpawner {
     private static final Map<Player, PadTrack> TRACKS = new WeakHashMap<>();
     /** 回到初始旋转的允许角度误差：2°。 */
     private static final float REST_ANGLE = 2.0F * Mth.DEG_TO_RAD;
+    /** 爪垫中心距脚底的最大高度（按体型缩放）：仅贴地的爪垫（后爪）生成爪印，胸前悬空的前爪不生成。 */
+    private static final float GROUND_MARGIN = 0.35F;
     /** 静止姿态保持 tick 数：覆盖行走过渡（4 tick）与兽形入场过渡（20 tick），避免混合期间测量参考位置。 */
     private static final int IDLE_SETTLE_TICKS = 25;
     /** 静止姿态前爪 Pad 着地最前端相对脚底的前向偏移默认值（乘黄模型，约 0.395 格，按体型归一）。 */
@@ -115,6 +117,11 @@ public final class PawprintSpawner {
                 continue;
             }
             Vector3f center = padCenter(limbs[i], pads[i], world);
+            // 仅贴地的爪垫（后爪）留印：狐族模型前爪（手臂 Pad）静止时悬在身前约 0.6 格高度，
+            // 若也留印会在玩家前方地面凭空出现爪印
+            if (center.y - position.y > GROUND_MARGIN * bodyScale) {
+                continue;
+            }
             // 爪印最前端不超过静止时前爪 Pad 着地最前端：超出则沿身体前向回退
             float centerForward = (float) ((center.x - position.x) * forwardX + (center.z - position.z) * forwardZ);
             float excess = centerForward + PawprintParticle.halfLength(sizeScale) - maxForward;
@@ -124,9 +131,10 @@ public final class PawprintSpawner {
                 spawnX -= forwardX * excess;
                 spawnZ -= forwardZ * excess;
             }
+            // zSpeed 通道传递生成者实体 id，供粒子在真实第一人称渲染本地玩家时跟随 FPM 身体偏移
             player.level().addParticle(WBParticles.PAWPRINT.get(),
                     spawnX, position.y + 0.012D, spawnZ,
-                    bodyYaw, sizeScale, 0.0D);
+                    bodyYaw, sizeScale, player.getId());
         }
     }
 

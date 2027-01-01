@@ -13,6 +13,7 @@ import winbeings.client.gui.AppearanceScreen;
 import winbeings.client.gui.ChronicleScreen;
 import winbeings.client.gui.RaceSelectionScreen;
 import winbeings.client.gui.SpiritTellerScreen;
+import winbeings.client.trapper.TrapperGrabClientState;
 import winbeings.mind.MindService;
 import winbeings.race.RaceService;
 import winbeings.spirit.SpiritService;
@@ -96,6 +97,15 @@ public final class WinBeingsClientHooks {
 
     public static void handleAbilitySync(SyncAbilityPayload message) {
         AbilityService.rememberClientAbility(message.entityId(), message.owned(), message.selected());
+    }
+
+    public static void handleTrapperGrabSync(SyncTrapperGrabPayload message) {
+        TrapperGrabClientState.update(message.active(), message.currentKey(), message.strength(),
+                message.ticksGrabbed());
+    }
+
+    public static void handleTrapperGrabbedSync(SyncTrapperGrabbedPayload message) {
+        TrapperGrabClientState.setEntityGrabbed(message.entityId(), message.grabbed());
     }
 
     public static void handleChronicleState(ChronicleStatePayload message) {

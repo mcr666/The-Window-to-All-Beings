@@ -13,8 +13,10 @@
     "ServerPlayerMixin",
     "ItemStackArmorMixin",
     "ItemStackToughenMixin",
+    "ItemStackSchrodingerMixin",
     "PlayerArmorSlotMixin",
-    "InventoryMenuArmorMixin"
+    "InventoryMenuArmorMixin",
+    "FeralNeckSupportLookMixin"
   ],
   "client": [
     "client.FoxPlayerModelMixin",
@@ -23,10 +25,12 @@
     "client.FoxArmorLayerMixin",
     "client.FoxCapeLayerMixin",
     "client.FoxElytraLayerMixin",
+    "client.SchrodingerArmorLayerMixin",
     "client.AbstractContainerScreenMixin",
     "client.ClawthornFirstPersonArmMixin",
     "client.ItemStackNameMixin",
     "client.SignRendererMixin",
+    "client.CollarCustomHeadLayerMixin",
     "client.firstperson.FirstPersonAgeableListModelMixin",
     "client.firstperson.FirstPersonArmorLayerMixin",
     "client.firstperson.FirstPersonCustomHeadLayerMixin",

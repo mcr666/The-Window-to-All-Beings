@@ -27,6 +27,8 @@ public final class CollarRenderer {
             ResourceLocation.fromNamespaceAndPath(WinBeings.MODID, "textures/entity/feralizing_collar.png");
     private static final ResourceLocation SPIRIT_LOCKER_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(WinBeings.MODID, "textures/entity/spirit_locker_collar.png");
+    private static final ResourceLocation FERAL_NECK_SUPPORT_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(WinBeings.MODID, "textures/entity/feral_neck_support.png");
 
     private static CollarModel cachedModel;
 
@@ -54,10 +56,15 @@ public final class CollarRenderer {
         }
         ItemStack stack = CollarEquipment.getWornCollar(player);
         if (stack.isEmpty()) {
+            stack = CollarEquipment.getWornNeckSupport(player);
+        }
+        if (stack.isEmpty()) {
             return;
         }
         poseStack.pushPose();
         head.translateAndRotate(poseStack);
+        // 沿头部局部方向下移 2 个模型单位（2/16 方块），让项圈落在颈部
+        poseStack.translate(0.0F, 2.0F / 16.0F, 0.0F);
         var consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(textureFor(stack)));
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0);
         model.renderBase(poseStack, consumer, light, overlay);
@@ -73,6 +80,9 @@ public final class CollarRenderer {
         }
         if (stack.is(WBItems.SPIRIT_LOCKER_COLLAR.get())) {
             return SPIRIT_LOCKER_TEXTURE;
+        }
+        if (stack.is(WBItems.FERAL_NECK_SUPPORT.get())) {
+            return FERAL_NECK_SUPPORT_TEXTURE;
         }
         return COLLAR_TEXTURE;
     }

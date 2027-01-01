@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "win_beings:curse_essence"
+    },
+    {
+      "item": "minecraft:apple"
+    },
+    {
+      "item": "win_beings:beast_soul"
+    }
+  ],
+  "result": {
+    "id": "win_beings:claw_fruit",
+    "count": 1
+  }
+}

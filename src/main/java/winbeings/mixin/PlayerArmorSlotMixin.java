@@ -25,7 +25,7 @@ public abstract class PlayerArmorSlotMixin {
             at = @At("HEAD"), cancellable = true)
     private void winbeings$denyInvalidFoxArmor(EquipmentSlot slot, ItemStack item, CallbackInfo ci) {
         Player self = (Player) (Object) this;
-        if (!item.isEmpty() && ArmorRules.isBlocked(self, slot)) {
+        if (!item.isEmpty() && ArmorRules.isBlocked(self, slot, item)) {
             self.setItemSlot(EquipmentSlot.MAINHAND, item);
             if (slot == EquipmentSlot.FEET && !RaceService.isFoxForm(self)
                     && ClawthornService.isActive(self) && self instanceof ServerPlayer serverPlayer) {

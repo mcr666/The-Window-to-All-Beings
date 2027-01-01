@@ -32,7 +32,7 @@ public abstract class InventoryMenuArmorMixin {
     )
     private EquipmentSlot winbeings$denyFoxArmorQuickMove(Player instance, ItemStack stack, Operation<EquipmentSlot> original) {
         EquipmentSlot slot = original.call(instance, stack);
-        if (ArmorRules.isBlocked(this.owner, slot)) {
+        if (ArmorRules.isBlocked(this.owner, slot, stack)) {
             return EquipmentSlot.MAINHAND;
         }
         return slot;

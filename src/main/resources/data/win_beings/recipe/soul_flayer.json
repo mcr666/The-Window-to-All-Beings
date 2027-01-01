@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DDW",
+    " WS",
+    "W S"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "W": {
+      "item": "minecraft:stick"
+    },
+    "S": {
+      "item": "win_beings:curse_essence"
+    }
+  },
+  "result": {
+    "id": "win_beings:soul_flayer",
+    "count": 1
+  }
+}

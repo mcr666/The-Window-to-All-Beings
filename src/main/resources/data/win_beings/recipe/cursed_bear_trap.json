@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ECE"
+  ],
+  "key": {
+    "E": {
+      "item": "win_beings:curse_essence"
+    },
+    "C": {
+      "item": "win_beings:bear_trap"
+    }
+  },
+  "result": {
+    "id": "win_beings:cursed_bear_trap",
+    "count": 1
+  }
+}

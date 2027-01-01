@@ -18,7 +18,8 @@ import winbeings.race.ArmorRules;
 public abstract class ItemStackArmorMixin implements IItemStackExtension {
     @Override
     public boolean canEquip(EquipmentSlot armorType, LivingEntity entity) {
-        if (entity instanceof Player player && ArmorRules.isBlocked(player, armorType)) {
+        if (entity instanceof Player player
+                && ArmorRules.isBlocked(player, armorType, (ItemStack) (Object) this)) {
             return false;
         }
         return IItemStackExtension.super.canEquip(armorType, entity);

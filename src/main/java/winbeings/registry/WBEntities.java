@@ -10,6 +10,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import winbeings.WinBeings;
 import winbeings.entity.SpiritEntity;
 import winbeings.entity.ThrownSpiritBottle;
+import winbeings.entity.WanderingTrapperEntity;
 
 public final class WBEntities {
     public static final DeferredRegister<EntityType<?>> REGISTRY =
@@ -30,6 +31,15 @@ public final class WBEntities {
                     .clientTrackingRange(4)
                     .updateInterval(10)
                     .build(ResourceLocation.fromNamespaceAndPath(WinBeings.MODID, "spirit_bottle").toString()));
+
+    /** 流浪猎人：可交易、远程攻击怪物、会抱起低智力兽形玩家的中立生物。 */
+    public static final DeferredHolder<EntityType<?>, EntityType<WanderingTrapperEntity>> WANDERING_TRAPPER =
+            REGISTRY.register("wandering_trapper", () -> EntityType.Builder
+                    .<WanderingTrapperEntity>of(WanderingTrapperEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.95F)
+                    .clientTrackingRange(80)
+                    .updateInterval(3)
+                    .build(ResourceLocation.fromNamespaceAndPath(WinBeings.MODID, "wandering_trapper").toString()));
 
     private WBEntities() {
     }

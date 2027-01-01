@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import winbeings.event.BearTrapEvents;
 import winbeings.item.CollarEquipment;
 import winbeings.mind.MindLevel;
 import winbeings.mind.MindService;
@@ -489,6 +490,10 @@ public final class AbilityService {
             hint(player, "message.win_beings.spirit.locked");
             return;
         }
+        if (BearTrapEvents.isSpiritRestricted(player)) {
+            hint(player, "message.win_beings.spirit.cursed_trap");
+            return;
+        }
         if (!MindService.permits(player, MindLevel.SIMPLE)) {
             hint(player, "message.win_beings.mind.blocked");
             return;
@@ -589,6 +594,9 @@ public final class AbilityService {
      */
     public static boolean tryOffsetDurabilityLoss(ServerPlayer player, int durabilityLoss) {
         if (durabilityLoss <= 0 || player.isCreative() || player.isSpectator()) {
+            return false;
+        }
+        if (BearTrapEvents.isSpiritRestricted(player)) {
             return false;
         }
         if (!MindService.permits(player, MindLevel.SIMPLE)) {

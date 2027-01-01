@@ -13,6 +13,7 @@ import top.theillusivec4.curios.api.SlotResult;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import winbeings.item.CollarItem;
+import winbeings.item.FeralNeckSupportItem;
 import winbeings.registry.WBItems;
 
 /**
@@ -31,8 +32,7 @@ public final class CuriosCompat {
 
             @Override
             public void onEquip(SlotContext slotContext, ItemStack prevStack, ItemStack stack) {
-                if (slotContext.entity() instanceof Player player
-                        && stack.getItem() instanceof CollarItem item && item.isCursed()) {
+                if (slotContext.entity() instanceof Player player && isCursedItem(stack)) {
                     CollarItem.ensureBindingCurse(stack, player.level());
                 }
             }
@@ -43,7 +43,7 @@ public final class CuriosCompat {
                         && (player.isCreative() || player.isSpectator())) {
                     return true;
                 }
-                boolean cursed = (stack.getItem() instanceof CollarItem item && item.isCursed())
+                boolean cursed = isCursedItem(stack)
                         || EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
                 return !cursed;
             }
@@ -52,6 +52,12 @@ public final class CuriosCompat {
         CuriosApi.registerCurio(WBItems.SPIRIT_LOCKER_COLLAR.get(), collar);
         CuriosApi.registerCurio(WBItems.COLLAR.get(), collar);
         CuriosApi.registerCurio(WBItems.TAMING_COLLAR.get(), collar);
+        CuriosApi.registerCurio(WBItems.FERAL_NECK_SUPPORT.get(), collar);
+    }
+
+    private static boolean isCursedItem(ItemStack stack) {
+        return (stack.getItem() instanceof CollarItem item && item.isCursed())
+                || stack.getItem() instanceof FeralNeckSupportItem;
     }
 
     public static boolean isEquipped(Player player, Item item) {
@@ -65,5 +71,19 @@ public final class CuriosCompat {
                 .flatMap(handler -> handler.findFirstCurio(predicate))
                 .map(SlotResult::stack)
                 .orElse(ItemStack.EMPTY);
+    }
+
+    /** 把物品装备到 Curios 项链槽，返回先前佩戴的项链（无项链槽时返回 null）。 */
+    public static ItemStack equipNecklace(Player player, ItemStack stack) {
+        return CuriosApi.getCuriosInventory(player).map(handler -> {
+            if (handler.getStacksHandler("necklace").isEmpty()) {
+                return null;
+            }
+            ItemStack previous = handler.getStacksHandler("necklace")
+                    .map(stacks -> stacks.getStacks().getStackInSlot(0).copy())
+                    .orElse(ItemStack.EMPTY);
+            handler.setEquippedCurio("necklace", 0, stack.copy());
+            return previous;
+        }).orElse(null);
     }
 }

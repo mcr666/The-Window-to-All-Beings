@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import winbeings.event.BearTrapEvents;
 import winbeings.item.CollarEquipment;
 import winbeings.network.SyncManaPayload;
 import winbeings.race.RaceService;
@@ -29,7 +30,7 @@ public final class SpiritMana {
     private static final float CLIENT_SMOOTH_RATE = 12.0F;
 
     private static final Map<Integer, float[]> CLIENT_MANA = new ConcurrentHashMap<>();
-    private static final Map<Integer, float[]> CLIENT_DISPLAY = new ConcurrentHashMap<>();
+    private static final Map<Integer, ClientDisplay> CLIENT_DISPLAY = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_MANA_USE_TICKS = new ConcurrentHashMap<>();
 
     private SpiritMana() {
@@ -84,7 +85,7 @@ public final class SpiritMana {
         if (cost <= 0.0F) {
             return true;
         }
-        if (CollarEquipment.isSpiritLockerWorn(player)) {
+        if (CollarEquipment.isSpiritLockerWorn(player) || BearTrapEvents.isSpiritRestricted(player)) {
             return false;
         }
         float current = getMana(player);
@@ -141,21 +142,32 @@ public final class SpiritMana {
     /** 客户端显示值：按真实时间指数逼近同步到的目标值，使每 tick 恢复在界面上逐帧连续增长。 */
     private static float smoothClientMana(int entityId, float target) {
         long now = System.currentTimeMillis();
-        float[] state = CLIENT_DISPLAY.get(entityId);
+        ClientDisplay state = CLIENT_DISPLAY.get(entityId);
         if (state == null) {
-            CLIENT_DISPLAY.put(entityId, new float[]{target, now});
+            CLIENT_DISPLAY.put(entityId, new ClientDisplay(target, now));
             return target;
         }
-        float display = state[0];
-        float deltaSeconds = Math.min((now - state[1]) / 1000.0F, 0.5F);
-        state[1] = now;
-        if (deltaSeconds > 0.0F) {
-            display += (target - display) * (1.0F - (float) Math.exp(-deltaSeconds * CLIENT_SMOOTH_RATE));
-            if (Math.abs(target - display) < 0.01F) {
-                display = target;
+        long elapsedMs = now - state.lastMillis;
+        state.lastMillis = now;
+        if (elapsedMs > 0L) {
+            double seconds = Math.min(elapsedMs / 1000.0, 0.5);
+            double factor = 1.0 - Math.exp(-seconds * CLIENT_SMOOTH_RATE);
+            state.mana += (float) ((target - state.mana) * factor);
+            if (Math.abs(target - state.mana) < 0.01F) {
+                state.mana = target;
             }
         }
-        state[0] = display;
-        return display;
+        return state.mana;
+    }
+
+    /** 客户端灵力显示状态；时间戳必须用 long 保存，float 存不下毫秒时间戳会丢精度导致显示卡死。 */
+    private static final class ClientDisplay {
+        private float mana;
+        private long lastMillis;
+
+        private ClientDisplay(float mana, long lastMillis) {
+            this.mana = mana;
+            this.lastMillis = lastMillis;
+        }
     }
 }

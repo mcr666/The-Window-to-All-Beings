@@ -99,7 +99,8 @@ public class BearTrapBlockEntity extends BlockEntity {
                 mob.goalSelector.getAvailableGoals().stream().filter(WrappedGoal::isRunning).forEach(WrappedGoal::stop);
                 mob.goalSelector.addGoal(0, this.doNothingGoal = new DoNothingGoal(mob, this));
             } else if (livingEntity instanceof Player player && player.level() instanceof ServerLevel serverLevel) {
-                BearTrapEvents.trapPlayer(player, this.getBlockPos(), serverLevel);
+                boolean cursed = this.getBlockState().getBlock() instanceof BearTrapBlock trap && trap.isCursed();
+                BearTrapEvents.trapPlayer(player, this.getBlockPos(), serverLevel, cursed);
             }
         }
 

@@ -30,6 +30,7 @@ public final class WBClientEvents {
                 PacketDistributor.sendToServer(new SwitchAbilityPayload());
             }
         }
+        winbeings.client.trapper.TrapperGrabClientInput.tick(minecraft);
     }
 
     private WBClientEvents() {

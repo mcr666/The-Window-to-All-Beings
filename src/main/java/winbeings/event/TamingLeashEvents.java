@@ -10,6 +10,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,6 +23,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import winbeings.WinBeings;
+import winbeings.entity.WanderingTrapperEntity;
 import winbeings.item.CollarEquipment;
 import winbeings.registry.WBAttachments;
 import winbeings.taming.TamingLeashData;
@@ -126,9 +128,28 @@ public final class TamingLeashEvents {
 
     @SubscribeEvent
     public static void onAttackEntity(AttackEntityEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && denyRestrained(player)) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (denyRestrained(player)) {
+            event.setCanceled(true);
+            return;
+        }
+        // 驯服项圈佩戴者只能攻击敌对生物（不含流浪猎人）
+        if (!player.isCreative() && !player.isSpectator()
+                && CollarEquipment.isTamingWorn(player)
+                && !isHostileTarget(event.getTarget())) {
+            player.displayClientMessage(
+                    Component.translatable("message.win_beings.taming_collar.attack_restricted"), true);
             event.setCanceled(true);
         }
+    }
+
+    private static boolean isHostileTarget(Entity target) {
+        if (target instanceof WanderingTrapperEntity) {
+            return false;
+        }
+        return target instanceof Enemy;
     }
 
     @SubscribeEvent

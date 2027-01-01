@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SES",
+    "ECE",
+    "SES"
+  ],
+  "key": {
+    "S": {
+      "tag": "win_beings:diet/raw_meat"
+    },
+    "E": {
+      "item": "win_beings:curse_essence"
+    },
+    "C": {
+      "item": "win_beings:collar"
+    }
+  },
+  "result": {
+    "id": "win_beings:feralizing_collar",
+    "count": 1
+  }
+}
